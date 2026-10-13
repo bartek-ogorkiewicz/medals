@@ -3,6 +3,10 @@
 #include <regex>
 #include <vector>
 #include <cstddef>
+#include <tuple>
+#include <cstdint>
+#include <span>
+#include <optional>
 
 namespace {
     const std::regex WORD_REGEX(R"([^ \t]+)");
@@ -18,6 +22,14 @@ namespace {
         QUESTION_MARK,
         INVALID
     };
+
+    constexpr std::int32_t NO_MEDAL = 0;
+    constexpr std::int32_t NO_YEAR = 0;
+    const std::string NO_COMPETITION;
+
+    const std::string ERROR_MESSAGE = "ERROR";
+
+    using Criteria = std::tuple<std::int32_t, std::int32_t, std::string>;
 
     std::vector<std::string> split_into_words(const std::string& line) {
         std::vector<std::string> words;
@@ -44,6 +56,76 @@ namespace {
             return WordKind::INVALID;
         }
     }
+
+    std::optional<Criteria> parse_criteria(std::span<const std::string> words) {
+        std::int32_t medal = NO_MEDAL;
+        std::int32_t year = NO_YEAR;
+        std::string competition = NO_COMPETITION;
+        bool previous_was_letters = false;
+
+        for (const auto& word : words) {
+            const WordKind kind = classify_word(word);
+            switch (kind) {
+                case WordKind::MEDAL:
+                    if (medal != NO_MEDAL) {
+                        return std::nullopt;
+                    }
+                    medal = word[0] - '0';
+                    break;
+                case WordKind::YEAR:
+                    if (year != NO_YEAR) {
+                        return std::nullopt;
+                    }
+                    year = std::stoi(word);
+                    break;
+                case WordKind::LETTERS:
+                    if (!competition.empty() && !previous_was_letters) {
+                        return std::nullopt;
+                    }
+                    if (!competition.empty()) {
+                        competition += ' ';
+                    }
+                    competition += word;
+                    break;
+                default:
+                    return std::nullopt;
+            }
+            previous_was_letters = (kind == WordKind::LETTERS);
+        }
+        return Criteria{medal, year, competition};
+    }
+
+    bool is_query(const std::vector<std::string>& words) {
+        return !words.empty()
+                && classify_word(words[0]) == WordKind::QUESTION_MARK;
+    }
+
+    bool has_all_criteria(const Criteria& criteria) {
+        const auto& [medal, year, competition] = criteria;
+        return medal != NO_MEDAL
+               && year != NO_YEAR
+               && competition != NO_COMPETITION;
+    }
+
+    void report_error(std::size_t line_number) {
+        std::cerr << ERROR_MESSAGE << ' ' << line_number << "\n";
+    }
+
+    void process_line(const std::string& line, std::size_t line_number) {
+        const auto words = split_into_words(line);
+        const bool query = is_query(words);
+        const auto criteria = query ? parse_criteria(std::span(words).subspan(1))
+                                    : parse_criteria(words);
+
+        if (!criteria.has_value() || (!query && !has_all_criteria(*criteria))) {
+            report_error(line_number);
+            return;
+        }
+
+        const auto& [medal, year, competition] = *criteria;
+        std::cout << (query ? "QUERY " : "ADD ") << medal << ' ' << year
+                  << ' ' << competition << '\n';
+    }
 }
 
 int main() {
@@ -52,11 +134,6 @@ int main() {
 
     while (std::getline(std::cin, line)) {
         ++line_number;
-        std::cout << line_number << " ";
-        const auto words = split_into_words(line);
-        for (const auto& word : words) {
-            std::cout << "[" << word << ":" << static_cast<int>(classify_word(word)) << "]";
-        }
-        std::cout << "\n";
+        process_line(line, line_number);
     }
 }
