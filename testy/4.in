@@ -1,0 +1,22 @@
+// Taby i spacje
+2001 1 nazwa dwuczlonowa
+2002 1 nazwa	dwuczlonowa
+2003 1 nazwa  dwuczlonowa
+2004 1	 nazwa  dwuczlonowa
+2005 1 nazwa dwuczlonowa
+	2006 1 nazwadwuczlonowa
+	2007 1 nazwa
+2008 1 nazwa dwuczlonowa	
+2009 1nazwa dwuczlonowa	
+
+? nazwa dwuczlonowa
+? 2001 nazwa dwuczlonowa
+? 2002 nazwa dwuczlonowa
+? 2003 nazwa dwuczlonowa
+? 2004 nazwa dwuczlonowa
+? 2005 nazwa dwuczlonowa
+? 2006 nazwa dwuczlonowa
+? 2007 nazwa dwuczlonowa
+? 2008 nazwa dwuczlonowa
+? 2009 nazwa dwuczlonowa
+

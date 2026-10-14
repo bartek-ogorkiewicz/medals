@@ -1,0 +1,5 @@
+// Liczby dające overflow podczas parsowania
+4294967496 overflow 2
+2000 overflow 4294967298
+18446744073709553616 long long overflow 1
+2000 long long overflow 18446744073709551618

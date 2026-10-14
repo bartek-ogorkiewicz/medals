@@ -1,0 +1,19 @@
+// Wszystkie permutacje wejscia
+? 1 2000 permutacje wejscia
+
+1 2000 permutacje wejscia
+? 1 2000 permutacje wejscia
+2000 1 permutacje wejscia
+? 1 2000 permutacje wejscia
+
+
+1 permutacje wejscia 2000
+? 1 2000 permutacje wejscia
+2000 permutacje wejscia 1
+? 1 2000 permutacje wejscia
+
+permutacje wejscia 2000 1
+? 1 2000 permutacje wejscia
+permutacje wejscia 1 2000
+? 1 2000 permutacje wejscia
+?

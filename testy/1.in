@@ -1,0 +1,11 @@
+// Wszystkie kombinacje zapytan
+3 3000 test zapytan o podzbiory
+
+? 3 3000 test zapytan o podzbiory
+? 3000 test zapytan o podzbiory
+? 3 test zapytan o podzbiory
+? 3 3000
+? 3
+? 3000
+? test zapytan o podzbiory
+?

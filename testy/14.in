@@ -1,0 +1,106 @@
+// Testuje wszystkie kombinacje wczytywania wejscia
+? 1 2000 permutacje wejscia
+
+1 2000 permutacje wejscia
+? 1 2000 permutacje wejscia
+2000 1 permutacje wejscia
+? 1 2000 permutacje wejscia
+
+
+1 permutacje wejscia 2000
+? 1 2000 permutacje wejscia
+2000 permutacje wejscia 1
+? 1 2000 permutacje wejscia
+
+permutacje wejscia 2000 1
+? 1 2000 permutacje wejscia
+permutacje wejscia 1 2000
+? 1 2000 permutacje wejscia
+?
+
+// Testuje wszystkie kombinacje zapytan
+3 3000 test zapytan o podzbiory
+
+? 3 3000 test zapytan o podzbiory
+? 3000 test zapytan o podzbiory
+? 3 test zapytan o podzbiory
+? 3 3000
+? 3
+? 3000
+? test zapytan o podzbiory
+?
+
+// Testy granic roku i medali
+59999 Test gornej granicy roku 1
+60000 Test gornej granicy roku 1
+1800 Test dolnej granicy roku 1
+1799 Test dolnej granicy roku 1
+
+? Test dolnej granicy roku
+
+
+// Nazwa zawodow wystepuje przed i po liczbie
+World 2006 Championships 1
+? World Championships
+? 2006
+
+// Taby i spacje
+2001 1 nazwa dwuczlonowa
+2002 1 nazwa	dwuczlonowa
+2003 1 nazwa  dwuczlonowa
+2004 1	 nazwa  dwuczlonowa
+2005 1 nazwa dwuczlonowa
+	2006 1 nazwadwuczlonowa
+	2007 1 nazwa
+2008 1 nazwa dwuczlonowa	
+2009 1nazwa dwuczlonowa	
+
+? nazwa dwuczlonowa
+? 2001 nazwa dwuczlonowa
+? 2002 nazwa dwuczlonowa
+? 2003 nazwa dwuczlonowa
+? 2004 nazwa dwuczlonowa
+? 2005 nazwa dwuczlonowa
+? 2006 nazwa dwuczlonowa
+? 2007 nazwa dwuczlonowa
+? 2008 nazwa dwuczlonowa
+? 2009 nazwa dwuczlonowa
+
+// Polskie znaki
+2006 żółć 2
+2006 ż 2
+2006 ó 2
+2006 ł 2
+2006 ć 2
+?
+
+// Liczby dające overflow podczas parsowania
+4294967496 overflow 2
+2000 overflow 4294967298
+18446744073709553616 long long overflow 1
+2000 long long overflow 18446744073709551618
+
+// Ujemne liczby
+-18446744073709551618 cos tam cos tam 2
+
+Znak zapytania w losowym miejsu 2000 1
+Znak zapytania w losowym miejsu ?
+
+// Zera wiodace
+2000 zera wiodace 2
+02000 zera wiodace 2
+2000 zera wiodace 02
+? zera wiodace 02000
+? zera wiodace 2000
+? 02
+
+// Liczba w hexie
+0xf00 Liczba w hexie 1
+?
+
+// niestandardowe przerwy miedzy wyrazami
+to\nnawetniema\nsensu 2000 1
+?
+horizontal␉tab jako przerwa 2000 1
+?
+                                                                            
