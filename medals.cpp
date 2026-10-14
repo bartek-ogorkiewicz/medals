@@ -1,21 +1,18 @@
-#include <iostream>
-#include <string>
-#include <regex>
-#include <vector>
 #include <cstddef>
-#include <tuple>
 #include <cstdint>
-#include <span>
-#include <optional>
+
+#include <iostream>
+#include <regex>
+#include <string>
+
 #include <unordered_map>
+#include <vector>
+
+#include <optional>
+#include <span>
+#include <tuple>
 
 namespace {
-    const std::regex WORD_REGEX(R"([^ \t]+)");
-    const std::regex MEDAL_REGEX(R"([123])");
-    const std::regex QUESTION_MARK_REGEX(R"([\?])");
-    const std::regex LETTERS_REGEX(R"([a-zA-Z]+)");
-    const std::regex YEAR_REGEX(R"(1[89]\d{2}|[2-9]\d{3}|[1-5]\d{4})");
-
     enum class WordKind {
         MEDAL,
         YEAR,
@@ -24,49 +21,25 @@ namespace {
         INVALID
     };
 
+    using Criteria = std::tuple<std::int32_t, std::int32_t, std::string>;
+    using MedalCounts = std::unordered_map<std::string, std::size_t>;
+
     constexpr std::int32_t NO_MEDAL = 0;
     constexpr std::int32_t NO_YEAR = 0;
     const std::string NO_COMPETITION;
 
-    constexpr std::uint32_t MEDAL_BIT = 1;
-    constexpr std::uint32_t YEAR_BIT = 2;
-    constexpr std::uint32_t COMPETITION_BIT = 4;
-    constexpr std::uint32_t COMBINATIONS_COUNT = 8;
+    constexpr std::uint32_t MEDAL_BIT = 1 << 0;
+    constexpr std::uint32_t YEAR_BIT = 1 << 1;
+    constexpr std::uint32_t COMPETITION_BIT = 1 << 2;
+    constexpr std::uint32_t COMBINATIONS_COUNT = 1 << 3;
 
     const std::string ERROR_MESSAGE = "ERROR";
 
-    using Criteria = std::tuple<std::int32_t, std::int32_t, std::string>;
-
-    using MedalCounts = std::unordered_map<std::string, std::size_t>;
-
-    std::string make_key(const Criteria& criteria) {
-        const auto& [medal, year, competition] = criteria;
-        std::string key;
-        key += std::to_string(medal);
-        key += ' ';
-        key += std::to_string(year);
-        key += ' ';
-        key += competition;
-        return key;
-    }
-
-    void add_medal(MedalCounts& counts, const Criteria& criteria) {
-        const auto& [medal, year, competition] = criteria;
-        for (std::uint32_t mask = 0; mask < COMBINATIONS_COUNT; ++mask) {
-            const Criteria pattern{
-                (mask & MEDAL_BIT) ? medal : NO_MEDAL,
-                (mask & YEAR_BIT) ? year : NO_YEAR,
-                (mask & COMPETITION_BIT) ? competition : NO_COMPETITION
-            };
-            ++counts[make_key(pattern)];
-        }
-    }
-
-    std::size_t count_matching_medals(const MedalCounts& counts,
-                                      const Criteria& criteria) {
-        const auto it = counts.find(make_key(criteria));
-        return it == counts.end() ? 0 : it->second;
-    }
+    const std::regex WORD_REGEX(R"([^ \t]+)");
+    const std::regex MEDAL_REGEX(R"([123])");
+    const std::regex QUESTION_MARK_REGEX(R"(\?)");
+    const std::regex LETTERS_REGEX(R"([a-zA-Z]+)");
+    const std::regex YEAR_REGEX(R"(1[89]\d{2}|[2-9]\d{3}|[1-5]\d{4})");
 
     std::vector<std::string> split_into_words(const std::string& line) {
         std::vector<std::string> words;
@@ -83,15 +56,17 @@ namespace {
     WordKind classify_word(const std::string& word) {
         if (std::regex_match(word, LETTERS_REGEX)) {
             return WordKind::LETTERS;
-        } else if (std::regex_match(word, YEAR_REGEX)) {
-            return WordKind::YEAR;
-        } else if (std::regex_match(word, MEDAL_REGEX)) {
-            return WordKind::MEDAL;
-        } else if (std::regex_match(word, QUESTION_MARK_REGEX)) {
-            return WordKind::QUESTION_MARK;
-        } else {
-            return WordKind::INVALID;
         }
+        if (std::regex_match(word, YEAR_REGEX)) {
+            return WordKind::YEAR;
+        }
+        if (std::regex_match(word, MEDAL_REGEX)) {
+            return WordKind::MEDAL;
+        }
+        if (std::regex_match(word, QUESTION_MARK_REGEX)) {
+            return WordKind::QUESTION_MARK;
+        }
+        return WordKind::INVALID;
     }
 
     std::optional<Criteria> parse_criteria(std::span<const std::string> words) {
@@ -129,12 +104,13 @@ namespace {
             }
             previous_was_letters = (kind == WordKind::LETTERS);
         }
+
         return Criteria{medal, year, competition};
     }
 
     bool is_query(const std::vector<std::string>& words) {
         return !words.empty()
-                && classify_word(words[0]) == WordKind::QUESTION_MARK;
+               && classify_word(words[0]) == WordKind::QUESTION_MARK;
     }
 
     bool has_all_criteria(const Criteria& criteria) {
@@ -144,8 +120,32 @@ namespace {
                && competition != NO_COMPETITION;
     }
 
+    std::string make_key(const Criteria& criteria) {
+        const auto& [medal, year, competition] = criteria;
+        return std::to_string(medal) + ' ' + std::to_string(year) + ' '
+               + competition;
+    }
+
+    void add_medal(MedalCounts& counts, const Criteria& criteria) {
+        const auto& [medal, year, competition] = criteria;
+        for (std::uint32_t mask = 0; mask < COMBINATIONS_COUNT; ++mask) {
+            const Criteria pattern{
+                (mask & MEDAL_BIT) ? medal : NO_MEDAL,
+                (mask & YEAR_BIT) ? year : NO_YEAR,
+                (mask & COMPETITION_BIT) ? competition : NO_COMPETITION
+            };
+            ++counts[make_key(pattern)];
+        }
+    }
+
+    std::size_t count_matching_medals(const MedalCounts& counts,
+                                      const Criteria& criteria) {
+        const auto it = counts.find(make_key(criteria));
+        return it == counts.end() ? 0 : it->second;
+    }
+
     void report_error(std::size_t line_number) {
-        std::cerr << ERROR_MESSAGE << ' ' << line_number << "\n";
+        std::cerr << ERROR_MESSAGE << ' ' << line_number << '\n';
     }
 
     void process_line(const std::string& line, std::size_t line_number,
