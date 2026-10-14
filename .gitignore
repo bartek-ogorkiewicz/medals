@@ -1,1 +1,4 @@
 medals
+*.dSYM/
+.vscode/
+.DS_Store
