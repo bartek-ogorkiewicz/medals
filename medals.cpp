@@ -66,6 +66,7 @@ namespace {
         if (std::regex_match(word, QUESTION_MARK_REGEX)) {
             return WordKind::QUESTION_MARK;
         }
+
         return WordKind::INVALID;
     }
 
@@ -156,15 +157,15 @@ namespace {
                             ? parse_criteria(std::span(words).subspan(1))
                             : parse_criteria(words);
 
-        if (!criteria.has_value() || (!query && !has_all_criteria(*criteria))) {
+        if (!criteria.has_value() || (!query && !has_all_criteria(criteria.value()))) {
             report_error(line_number);
             return;
         }
 
         if (query) {
-            std::cout << count_matching_medals(medal_counts, *criteria) << '\n';
+            std::cout << count_matching_medals(medal_counts, criteria.value()) << '\n';
         } else {
-            add_medal(medal_counts, *criteria);
+            add_medal(medal_counts, criteria.value());
         }
     }
 }
