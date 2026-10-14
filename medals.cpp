@@ -179,4 +179,6 @@ int main() {
         ++line_number;
         process_line(line, line_number, medal_counts);
     }
+
+    return 0;
 }
