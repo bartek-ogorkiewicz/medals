@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Użycie: ./run_tests.sh [program] [katalog_z_testami]
 PROG=${1:-./medals}
-DIR=${2:-testy}
+DIR=${2:-tests}
 pass=0; fail=0
 for in in "$DIR"/*.in; do
     name=${in%.in}
