@@ -106,7 +106,7 @@ namespace {
                     if (medal != NO_MEDAL) {
                         return std::nullopt;
                     }
-                    medal = word[0] - '0';
+                    medal = std::stoi(word);
                     break;
                 case WordKind::YEAR:
                     if (year != NO_YEAR) {
